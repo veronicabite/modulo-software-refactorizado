@@ -19,12 +19,25 @@ GASTOS_ENVIO_POR_DEFECTO = 7
 
 
 def procesar_pedidos(pedidos, tipo_cliente, destino):
+    """Procesa una colección de pedidos y devuelve un resumen textual.
+
+    Args:
+        pedidos (list[dict]): Lista de diccionarios con nombre (n), precio (p),
+            cantidad (c) y clase opcional (cl).
+        tipo_cliente (str): Código del cliente para aplicar descuentos.
+        destino (str): Código del destino usado para sumar gastos de envío.
+
+    Returns:
+        str: Resumen de líneas de pedido y total acumulado. Si no hay pedidos
+        válidos, devuelve el texto 'sin pedidos'.
+    """
     lineas_resumen = []
     total_pedidos = 0
 
     for pedido in pedidos:
         cantidad = pedido["c"]
         if cantidad <= 0:
+            # Se ignoran pedidos sin unidades porque no aportan al total.
             continue
 
         subtotal = pedido["p"] * cantidad
@@ -43,11 +56,14 @@ def procesar_pedidos(pedidos, tipo_cliente, destino):
 
 
 def aplicar_descuento_cliente(subtotal, tipo_cliente):
+    """Aplica el descuento comercial según el tipo de cliente."""
     descuento = DESCUENTOS_POR_CLIENTE.get(tipo_cliente, 0)
     return subtotal - (subtotal * descuento)
 
 
 def aplicar_recargo_clase(subtotal, clase_pedido):
+    # Los recargos quedan centralizados en una estructura de datos para evitar
+    # cadenas de if/elif dispersas en el flujo principal.
     recargo = RECARGOS_POR_CLASE.get(clase_pedido, 0)
     return subtotal + recargo
 
