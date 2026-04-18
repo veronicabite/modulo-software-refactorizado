@@ -1,47 +1,50 @@
 def proc(x, y, z):
-    r = []
-    t = 0
-    i = 0
-    while i < len(x):
-        a = x[i]
-        n = a["n"]
-        p = a["p"]
-        c = a["c"]
-        cl = a.get("cl", "normal")
-        if c > 0:
-            s = p * c
-            if y == "VIP":
-                s = s - (s * 0.2)
-            else:
-                if y == "REG":
-                    s = s - (s * 0.1)
-                else:
-                    s = s
-            if cl == "fragil":
-                s = s + 5
-            else:
-                if cl == "urgente":
-                    s = s + 10
-                else:
-                    s = s + 0
-            if z == "MAD":
-                s = s + 3
-            else:
-                if z == "BCN":
-                    s = s + 4
-                else:
-                    if z == "VAL":
-                        s = s + 5
-                    else:
-                        s = s + 7
-            if c >= 10:
-                s = s - 3
-            else:
-                s = s
-            r.append(n + ":" + str(round(s, 2)))
-            t = t + s
-        i = i + 1
-    if len(r) == 0:
+    lineas = []
+    total = 0
+
+    for pedido in x:
+        cantidad = pedido["c"]
+        if cantidad <= 0:
+            continue
+
+        subtotal = pedido["p"] * cantidad
+        subtotal = aplicar_descuento_cliente(subtotal, y)
+        subtotal = aplicar_recargo_clase(subtotal, pedido.get("cl", "normal"))
+        subtotal = aplicar_gastos_envio(subtotal, z)
+
+        if cantidad >= 10:
+            subtotal -= 3
+
+        lineas.append(pedido["n"] + ":" + str(round(subtotal, 2)))
+        total += subtotal
+
+    if not lineas:
         return "sin pedidos"
-    else:
-        return " | ".join(r) + " | TOTAL=" + str(round(t, 2))
+
+    return " | ".join(lineas) + " | TOTAL=" + str(round(total, 2))
+
+
+def aplicar_descuento_cliente(subtotal, tipo_cliente):
+    if tipo_cliente == "VIP":
+        return subtotal - (subtotal * 0.2)
+    if tipo_cliente == "REG":
+        return subtotal - (subtotal * 0.1)
+    return subtotal
+
+
+def aplicar_recargo_clase(subtotal, clase_pedido):
+    if clase_pedido == "fragil":
+        return subtotal + 5
+    if clase_pedido == "urgente":
+        return subtotal + 10
+    return subtotal
+
+
+def aplicar_gastos_envio(subtotal, destino):
+    if destino == "MAD":
+        return subtotal + 3
+    if destino == "BCN":
+        return subtotal + 4
+    if destino == "VAL":
+        return subtotal + 5
+    return subtotal + 7
